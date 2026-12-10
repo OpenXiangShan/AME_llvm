@@ -1,0 +1,994 @@
+From 0e1560c4c2eb577ce9833b3db09d715b0e772e5a Mon Sep 17 00:00:00 2001
+From: Henry Lee <1henry2lee3@gmail.com>
+Date: Thu, 10 Dec 2026 19:20:16 +0800
+Subject: [PATCH] Add AME modification notices and Ztt draft attribution
+
+---
+ .gitignore                                             |  2 ++
+ README.md                                              |  2 ++
+ clang/include/clang/AST/ASTContext.h                   |  2 ++
+ clang/include/clang/AST/TypeBase.h                     |  2 ++
+ clang/include/clang/AST/TypeProperties.td              |  2 ++
+ clang/include/clang/Basic/BuiltinsRISCV.td             |  2 ++
+ clang/include/clang/Basic/DiagnosticSemaKinds.td       |  2 ++
+ clang/include/clang/Options/Options.td                 |  2 ++
+ clang/include/clang/Sema/Initialization.h              |  2 ++
+ clang/include/clang/Sema/SemaRISCV.h                   |  2 ++
+ clang/include/clang/Serialization/ASTBitCodes.h        |  2 ++
+ clang/lib/AST/ASTContext.cpp                           |  2 ++
+ clang/lib/AST/ASTImporter.cpp                          |  2 ++
+ clang/lib/AST/ExprConstant.cpp                         |  2 ++
+ clang/lib/AST/ItaniumMangle.cpp                        |  2 ++
+ clang/lib/AST/MicrosoftMangle.cpp                      |  2 ++
+ clang/lib/AST/NSAPI.cpp                                |  2 ++
+ clang/lib/AST/PrintfFormatString.cpp                   |  2 ++
+ clang/lib/AST/Type.cpp                                 |  2 ++
+ clang/lib/AST/TypeLoc.cpp                              |  2 ++
+ clang/lib/Analysis/UninitializedValues.cpp             |  2 ++
+ clang/lib/Basic/Targets/RISCV.cpp                      |  2 ++
+ clang/lib/Basic/Targets/RISCV.h                        |  2 ++
+ clang/lib/CodeGen/CGDebugInfo.cpp                      |  2 ++
+ clang/lib/CodeGen/CodeGenFunction.cpp                  |  2 ++
+ clang/lib/CodeGen/CodeGenTypes.cpp                     |  2 ++
+ clang/lib/CodeGen/ItaniumCXXABI.cpp                    |  2 ++
+ clang/lib/CodeGen/QualTypeMapper.cpp                   |  2 ++
+ clang/lib/CodeGen/TargetBuiltins/RISCV.cpp             |  2 ++
+ clang/lib/CodeGen/Targets/RISCV.cpp                    |  2 ++
+ clang/lib/Driver/ToolChains/Arch/RISCV.cpp             |  2 ++
+ clang/lib/Headers/CMakeLists.txt                       |  2 ++
+ clang/lib/Sema/Sema.cpp                                |  2 ++
+ clang/lib/Sema/SemaDecl.cpp                            |  2 ++
+ clang/lib/Sema/SemaExpr.cpp                            |  2 ++
+ clang/lib/Sema/SemaInit.cpp                            |  2 ++
+ clang/lib/Sema/SemaRISCV.cpp                           |  2 ++
+ clang/lib/Sema/SemaStmtAsm.cpp                         |  2 ++
+ clang/lib/Sema/SemaType.cpp                            |  2 ++
+ clang/lib/Serialization/ASTCommon.cpp                  |  2 ++
+ clang/lib/Serialization/ASTReader.cpp                  |  2 ++
+ clang/utils/TableGen/CMakeLists.txt                    |  2 ++
+ clang/utils/TableGen/TableGen.cpp                      |  2 ++
+ clang/utils/TableGen/TableGenBackends.h                |  2 ++
+ llvm/docs/RISCVBoscZtt.md                              | 10 ++++++++--
+ llvm/docs/RISCVUsage.rst                               |  2 ++
+ llvm/include/llvm/CodeGen/ValueTypes.td                |  2 ++
+ llvm/include/llvm/IR/Intrinsics.td                     |  2 ++
+ llvm/include/llvm/IR/IntrinsicsRISCV.td                |  2 ++
+ llvm/lib/CodeGen/SelectionDAG/InstrEmitter.cpp         |  2 ++
+ llvm/lib/CodeGen/ValueTypes.cpp                        |  2 ++
+ llvm/lib/IR/Intrinsics.cpp                             |  2 ++
+ llvm/lib/IR/Type.cpp                                   |  2 ++
+ llvm/lib/IR/Verifier.cpp                               |  2 ++
+ llvm/lib/Target/RISCV/AsmParser/RISCVAsmParser.cpp     |  2 ++
+ llvm/lib/Target/RISCV/CMakeLists.txt                   |  2 ++
+ .../Target/RISCV/Disassembler/RISCVDisassembler.cpp    |  2 ++
+ llvm/lib/Target/RISCV/RISCV.h                          |  2 ++
+ llvm/lib/Target/RISCV/RISCVCallingConv.cpp             |  2 ++
+ llvm/lib/Target/RISCV/RISCVFeatures.td                 |  2 ++
+ llvm/lib/Target/RISCV/RISCVISelDAGToDAG.cpp            |  2 ++
+ llvm/lib/Target/RISCV/RISCVISelDAGToDAG.h              |  2 ++
+ llvm/lib/Target/RISCV/RISCVISelLowering.cpp            |  2 ++
+ llvm/lib/Target/RISCV/RISCVInstrInfo.cpp               |  2 ++
+ llvm/lib/Target/RISCV/RISCVInstrInfo.td                |  2 ++
+ llvm/lib/Target/RISCV/RISCVInstrPredicates.td          |  2 ++
+ llvm/lib/Target/RISCV/RISCVRegisterInfo.cpp            |  2 ++
+ llvm/lib/Target/RISCV/RISCVRegisterInfo.td             |  2 ++
+ llvm/lib/Target/RISCV/RISCVSystemOperands.td           |  2 ++
+ llvm/lib/Target/RISCV/RISCVTargetMachine.cpp           |  2 ++
+ llvm/lib/TargetParser/RISCVISAInfo.cpp                 |  2 ++
+ 71 files changed, 148 insertions(+), 2 deletions(-)
+
+diff --git a/.gitignore b/.gitignore
+index 6566d3ea3ea105536437b0674a7bcdc0cdcbff75..ca5f693b216ae50ca1e24252a4a7488143e86e2a 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,3 +1,5 @@
++# Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++
+ #==============================================================================#
+ # This file specifies intentionally untracked files that git should ignore.
+ # See: http://www.kernel.org/pub/software/scm/git/docs/gitignore.html
+diff --git a/README.md b/README.md
+index b74166bf26596799802b98761fe377c7b18a6246..fdb00c2d4116c0461ed468d77cd2b651d644b36f 100644
+--- a/README.md
++++ b/README.md
+@@ -1,5 +1,7 @@
+ # The LLVM Compiler Infrastructure
+ 
++**Modified by the AME LLVM project for Ztt v0.6 (boscztt).**
++
+ [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/llvm/llvm-project/badge)](https://securityscorecards.dev/viewer/?uri=github.com/llvm/llvm-project)
+ [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/8273/badge)](https://www.bestpractices.dev/projects/8273)
+ [![libc++](https://github.com/llvm/llvm-project/actions/workflows/libcxx-pr-conformance-tests.yaml/badge.svg?branch=main&event=schedule)](https://github.com/llvm/llvm-project/actions/workflows/libcxx-pr-conformance-tests.yaml?query=event%3Aschedule)
+diff --git a/clang/include/clang/AST/ASTContext.h b/clang/include/clang/AST/ASTContext.h
+index a2ad88cd360ff5cea9e35efd0eb383e865b2ceb9..27249d0c044cf9dc0feaf43ffcf99788f3656ad0 100644
+--- a/clang/include/clang/AST/ASTContext.h
++++ b/clang/include/clang/AST/ASTContext.h
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ /// \file
+diff --git a/clang/include/clang/AST/TypeBase.h b/clang/include/clang/AST/TypeBase.h
+index 18ec636bd21bebf47f04dc660edef507d341fc8a..55d967090471aeb8feb4d17cce7ac895c4a75d54 100644
+--- a/clang/include/clang/AST/TypeBase.h
++++ b/clang/include/clang/AST/TypeBase.h
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ /// \file
+diff --git a/clang/include/clang/AST/TypeProperties.td b/clang/include/clang/AST/TypeProperties.td
+index e30579a284365115aa5e53c3d5b66e8f59313d61..37fbf59656261f003767514ed7e1f916fd419f8f 100644
+--- a/clang/include/clang/AST/TypeProperties.td
++++ b/clang/include/clang/AST/TypeProperties.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ 
+ include "clang/AST/PropertiesBase.td"
+diff --git a/clang/include/clang/Basic/BuiltinsRISCV.td b/clang/include/clang/Basic/BuiltinsRISCV.td
+index d63b4568b72ed4bd8d9065bd1dd76a3fe1870a2c..4324952e428cb784e62b39c733d61c3e5b65c3b0 100644
+--- a/clang/include/clang/Basic/BuiltinsRISCV.td
++++ b/clang/include/clang/Basic/BuiltinsRISCV.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file defines the RISC-V-specific builtin function database.
+diff --git a/clang/include/clang/Basic/DiagnosticSemaKinds.td b/clang/include/clang/Basic/DiagnosticSemaKinds.td
+index 60a8ca35cd83d6055c01cc29b82df44e5c2d3949..d9f2d28e662470ce7f74b4254d89ff3817a7270a 100644
+--- a/clang/include/clang/Basic/DiagnosticSemaKinds.td
++++ b/clang/include/clang/Basic/DiagnosticSemaKinds.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/clang/include/clang/Options/Options.td b/clang/include/clang/Options/Options.td
+index e07d4fde3bfcf1a4a27401a787b2433f3d0ae698..854389c7e94a778511bf9a5eb5bce3a4d3db1793 100644
+--- a/clang/include/clang/Options/Options.td
++++ b/clang/include/clang/Options/Options.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file defines the options accepted by clang.
+diff --git a/clang/include/clang/Sema/Initialization.h b/clang/include/clang/Sema/Initialization.h
+index 70ce8d4065caf7196812cf2cf85b00e2208df5d0..95c890f6bf642cfa0d4a92b820816516998373b6 100644
+--- a/clang/include/clang/Sema/Initialization.h
++++ b/clang/include/clang/Sema/Initialization.h
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file provides supporting data types for initialization of objects.
+diff --git a/clang/include/clang/Sema/SemaRISCV.h b/clang/include/clang/Sema/SemaRISCV.h
+index bc91beb7ec5472bb7f6de41abedff889a07b7a9e..d22bd0cb0b9819c18e269f29e739648e1dd6083a 100644
+--- a/clang/include/clang/Sema/SemaRISCV.h
++++ b/clang/include/clang/Sema/SemaRISCV.h
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ /// \file
+ /// This file declares semantic analysis functions specific to RISC-V.
+diff --git a/clang/include/clang/Serialization/ASTBitCodes.h b/clang/include/clang/Serialization/ASTBitCodes.h
+index b5d860fa9eb3e80ae3e625e01a2014a9104b493e..0a89105dc9024a07fdbf137c731640171af14796 100644
+--- a/clang/include/clang/Serialization/ASTBitCodes.h
++++ b/clang/include/clang/Serialization/ASTBitCodes.h
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This header defines Bitcode enum values for Clang serialized AST files.
+diff --git a/clang/lib/AST/ASTContext.cpp b/clang/lib/AST/ASTContext.cpp
+index bdbef9cdf741444c6a64e0c289c49df81723ac41..2d00c1ae5c015e147b0a2c1780211fd56975a357 100644
+--- a/clang/lib/AST/ASTContext.cpp
++++ b/clang/lib/AST/ASTContext.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file implements the ASTContext interface.
+diff --git a/clang/lib/AST/ASTImporter.cpp b/clang/lib/AST/ASTImporter.cpp
+index 0f4f42ec85d680736c0a3b001e85f189494f996e..74ed4ee9c0c69951bef7d489136eea2fbda8576d 100644
+--- a/clang/lib/AST/ASTImporter.cpp
++++ b/clang/lib/AST/ASTImporter.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file defines the ASTImporter class which imports AST nodes from one
+diff --git a/clang/lib/AST/ExprConstant.cpp b/clang/lib/AST/ExprConstant.cpp
+index 85dbd80fa0f7f207970c21a6ce8a53c4ed922c19..a9ae3306eaea1e5b236653818bc6b32eda7cb379 100644
+--- a/clang/lib/AST/ExprConstant.cpp
++++ b/clang/lib/AST/ExprConstant.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file implements the Expr constant evaluator.
+diff --git a/clang/lib/AST/ItaniumMangle.cpp b/clang/lib/AST/ItaniumMangle.cpp
+index 7da71188d3ebc1e6bf0f854d02a22d7736ac5f53..b006c6d755a4ff79af095b40ec25ee3a0e6f9d41 100644
+--- a/clang/lib/AST/ItaniumMangle.cpp
++++ b/clang/lib/AST/ItaniumMangle.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // Implements C++ name mangling according to the Itanium C++ ABI,
+diff --git a/clang/lib/AST/MicrosoftMangle.cpp b/clang/lib/AST/MicrosoftMangle.cpp
+index 8e7507077aa7f066f3cb6aebbdaf78003dce3382..69061d01c6aa0c0e98c5f19008d267fe54db89da 100644
+--- a/clang/lib/AST/MicrosoftMangle.cpp
++++ b/clang/lib/AST/MicrosoftMangle.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This provides C++ name mangling targeting the Microsoft Visual C++ ABI.
+diff --git a/clang/lib/AST/NSAPI.cpp b/clang/lib/AST/NSAPI.cpp
+index 194e670a541b2f25edb35b789cd6544d0fa278f2..302b958f9d11f5aaa845a82f65b55ad49a78aaf9 100644
+--- a/clang/lib/AST/NSAPI.cpp
++++ b/clang/lib/AST/NSAPI.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ 
+ #include "clang/AST/NSAPI.h"
+diff --git a/clang/lib/AST/PrintfFormatString.cpp b/clang/lib/AST/PrintfFormatString.cpp
+index 5d8f71e5a889ac56ee294632a24de11b3a39a79a..912aeeecddbe4dc2e9148339522cce1b0b2f9a8c 100644
+--- a/clang/lib/AST/PrintfFormatString.cpp
++++ b/clang/lib/AST/PrintfFormatString.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // Handling of format string in printf and friends.  The structure of format
+diff --git a/clang/lib/AST/Type.cpp b/clang/lib/AST/Type.cpp
+index 3e989522f4b0caa9379ac51f981ab3cff4eb7e45..4b19440df46c06569e9e7af0778541eed0107356 100644
+--- a/clang/lib/AST/Type.cpp
++++ b/clang/lib/AST/Type.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file implements type-related functionality.
+diff --git a/clang/lib/AST/TypeLoc.cpp b/clang/lib/AST/TypeLoc.cpp
+index 76b1455e0a1e016c1a76445d2de5dd84c3e05d1d..8aa585bc338ec6b17d8f101da2c71d1774dc3400 100644
+--- a/clang/lib/AST/TypeLoc.cpp
++++ b/clang/lib/AST/TypeLoc.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file defines the TypeLoc subclasses implementations.
+diff --git a/clang/lib/Analysis/UninitializedValues.cpp b/clang/lib/Analysis/UninitializedValues.cpp
+index 012474eb0fc2e57bbb77b9e797e986a6cbff885d..796f2aa5248638bb9608e24c5176ea4d40939827 100644
+--- a/clang/lib/Analysis/UninitializedValues.cpp
++++ b/clang/lib/Analysis/UninitializedValues.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file implements uninitialized values analysis for source-level CFGs.
+diff --git a/clang/lib/Basic/Targets/RISCV.cpp b/clang/lib/Basic/Targets/RISCV.cpp
+index 7772991aa6f010b52be9fa830b3051c39046ce2b..7d4bf4095b525746e13972691f94f6670a2bdebb 100644
+--- a/clang/lib/Basic/Targets/RISCV.cpp
++++ b/clang/lib/Basic/Targets/RISCV.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file implements RISC-V TargetInfo objects.
+diff --git a/clang/lib/Basic/Targets/RISCV.h b/clang/lib/Basic/Targets/RISCV.h
+index 453d4a328603d2746ad444b7b2454e862b557bea..0036433ff96bd135998a6b01bcf759b120a993ab 100644
+--- a/clang/lib/Basic/Targets/RISCV.h
++++ b/clang/lib/Basic/Targets/RISCV.h
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file declares RISC-V TargetInfo objects.
+diff --git a/clang/lib/CodeGen/CGDebugInfo.cpp b/clang/lib/CodeGen/CGDebugInfo.cpp
+index 3d404e0510cb0b1d8d0e1d3630924f9a10fda2a1..723f25fe82e4c3c3baebf1c9aff409e2f62914cf 100644
+--- a/clang/lib/CodeGen/CGDebugInfo.cpp
++++ b/clang/lib/CodeGen/CGDebugInfo.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This coordinates the debug information generation while generating code.
+diff --git a/clang/lib/CodeGen/CodeGenFunction.cpp b/clang/lib/CodeGen/CodeGenFunction.cpp
+index 6bfb98003c89c9b1df027dd1c5e86dae71c93038..49b6b4399a9e353694f0108ca5ea40dd9be17717 100644
+--- a/clang/lib/CodeGen/CodeGenFunction.cpp
++++ b/clang/lib/CodeGen/CodeGenFunction.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This coordinates the per-function state used while generating code.
+diff --git a/clang/lib/CodeGen/CodeGenTypes.cpp b/clang/lib/CodeGen/CodeGenTypes.cpp
+index 299daab1c6cc235c1ec9dd54406c9705a8cb96b2..2c87f5c2f7c08e89ac3c90f179077d248615cdb9 100644
+--- a/clang/lib/CodeGen/CodeGenTypes.cpp
++++ b/clang/lib/CodeGen/CodeGenTypes.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This is the code that handles AST -> LLVM type lowering.
+diff --git a/clang/lib/CodeGen/ItaniumCXXABI.cpp b/clang/lib/CodeGen/ItaniumCXXABI.cpp
+index fb9d3a84a2108c436244dae23661b23765c2a6a1..5ed38c5c234398db1bbfc765eac7458ee4c0dd89 100644
+--- a/clang/lib/CodeGen/ItaniumCXXABI.cpp
++++ b/clang/lib/CodeGen/ItaniumCXXABI.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This provides C++ code generation targeting the Itanium C++ ABI.  The class
+diff --git a/clang/lib/CodeGen/QualTypeMapper.cpp b/clang/lib/CodeGen/QualTypeMapper.cpp
+index 89528a349b8401842932b8f88a676e87e4537492..d531fabfd4e456163103d81d58b622f22ec86121 100644
+--- a/clang/lib/CodeGen/QualTypeMapper.cpp
++++ b/clang/lib/CodeGen/QualTypeMapper.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ ///
+ /// \file
+diff --git a/clang/lib/CodeGen/TargetBuiltins/RISCV.cpp b/clang/lib/CodeGen/TargetBuiltins/RISCV.cpp
+index ad561ceac56605fd90eeaafda1a06efed369ffa7..26e67e3a393bb482199f05a9d1e9aefde223a5c5 100644
+--- a/clang/lib/CodeGen/TargetBuiltins/RISCV.cpp
++++ b/clang/lib/CodeGen/TargetBuiltins/RISCV.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This contains code to emit Builtin calls as LLVM code.
+diff --git a/clang/lib/CodeGen/Targets/RISCV.cpp b/clang/lib/CodeGen/Targets/RISCV.cpp
+index 4c2f7eb42503bb9de9885107688686b7c7f34e05..205cae364cf479e0fc8ec42d05d825a6759aa521 100644
+--- a/clang/lib/CodeGen/Targets/RISCV.cpp
++++ b/clang/lib/CodeGen/Targets/RISCV.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ 
+ #include "ABIInfoImpl.h"
+diff --git a/clang/lib/Driver/ToolChains/Arch/RISCV.cpp b/clang/lib/Driver/ToolChains/Arch/RISCV.cpp
+index c4d0d229f80e5bc2932df2c14987d658fbba289c..b71645896dfa88ec6a6116349ad8204bd043b0af 100644
+--- a/clang/lib/Driver/ToolChains/Arch/RISCV.cpp
++++ b/clang/lib/Driver/ToolChains/Arch/RISCV.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ 
+ #include "RISCV.h"
+diff --git a/clang/lib/Headers/CMakeLists.txt b/clang/lib/Headers/CMakeLists.txt
+index 0575cfabf9398d4d1f50dfc0b61f5ad58ab8ba79..0f41f7b8f2eb6af5e48983fd932b96a80b5fc4f4 100644
+--- a/clang/lib/Headers/CMakeLists.txt
++++ b/clang/lib/Headers/CMakeLists.txt
+@@ -1,3 +1,5 @@
++# Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++
+ # core_files list contains the headers shared by all platforms.
+ # Please consider adding new platform specific headers
+ # to platform specific lists below.
+diff --git a/clang/lib/Sema/Sema.cpp b/clang/lib/Sema/Sema.cpp
+index 5793da4d6dff21dc8d9c9d605f27c8b0402ef29c..6d3bd119d7b4063e4188105b00a7fc4558fb17a9 100644
+--- a/clang/lib/Sema/Sema.cpp
++++ b/clang/lib/Sema/Sema.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file implements the actions class which performs semantic analysis and
+diff --git a/clang/lib/Sema/SemaDecl.cpp b/clang/lib/Sema/SemaDecl.cpp
+index cb9a9d4b46961e4d259ba0810cf00c7be01da9ac..675d3767cd4f37f79a643f7045698897e2bdf239 100644
+--- a/clang/lib/Sema/SemaDecl.cpp
++++ b/clang/lib/Sema/SemaDecl.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file implements semantic analysis for declarations.
+diff --git a/clang/lib/Sema/SemaExpr.cpp b/clang/lib/Sema/SemaExpr.cpp
+index 5ff3b9d05bdecad506a9ef3f1db135fc819d4871..24a317abc6cdf1ce964042f71fba0ff60497ae6e 100644
+--- a/clang/lib/Sema/SemaExpr.cpp
++++ b/clang/lib/Sema/SemaExpr.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file implements semantic analysis for expressions.
+diff --git a/clang/lib/Sema/SemaInit.cpp b/clang/lib/Sema/SemaInit.cpp
+index ba5ddbcb92b735d419890a2ddd6a05ae6e93ecaa..d210cc4218db4f6c71746099952fee0365892620 100644
+--- a/clang/lib/Sema/SemaInit.cpp
++++ b/clang/lib/Sema/SemaInit.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file implements semantic analysis for initializers.
+diff --git a/clang/lib/Sema/SemaRISCV.cpp b/clang/lib/Sema/SemaRISCV.cpp
+index 28263db00ed5a319169f152ad3aef9deed18c922..7f421b21fc4163ba9423ba9e6bb25f97f12f51bf 100644
+--- a/clang/lib/Sema/SemaRISCV.cpp
++++ b/clang/lib/Sema/SemaRISCV.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file implements semantic analysis functions specific to RISC-V.
+diff --git a/clang/lib/Sema/SemaStmtAsm.cpp b/clang/lib/Sema/SemaStmtAsm.cpp
+index e88bfbce0a4fbffa8e6550ab42f487e7f972aa7c..53945cf2c6fd417a7edf27f35823756f5d9c2845 100644
+--- a/clang/lib/Sema/SemaStmtAsm.cpp
++++ b/clang/lib/Sema/SemaStmtAsm.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file implements semantic analysis for inline asm statements.
+diff --git a/clang/lib/Sema/SemaType.cpp b/clang/lib/Sema/SemaType.cpp
+index cbbb124717d2e2d7c96496b958901dcd0cfc190a..0306e77dd75b146e422d91807351c37fec5334aa 100644
+--- a/clang/lib/Sema/SemaType.cpp
++++ b/clang/lib/Sema/SemaType.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file implements type-related semantic analysis.
+diff --git a/clang/lib/Serialization/ASTCommon.cpp b/clang/lib/Serialization/ASTCommon.cpp
+index fa67b374bf77bbea09c754b71e05a36795163829..9f9450b4f55e59cc18e4dd3e21644ed8b5c63345 100644
+--- a/clang/lib/Serialization/ASTCommon.cpp
++++ b/clang/lib/Serialization/ASTCommon.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file defines common functions that both ASTReader and ASTWriter use.
+diff --git a/clang/lib/Serialization/ASTReader.cpp b/clang/lib/Serialization/ASTReader.cpp
+index 2ce71f22939dd7f5a2428e0fc02d15738af313a3..d6d4fa2278a0584d807f98afa43463c662d3eadb 100644
+--- a/clang/lib/Serialization/ASTReader.cpp
++++ b/clang/lib/Serialization/ASTReader.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ //  This file defines the ASTReader class, which reads AST files.
+diff --git a/clang/utils/TableGen/CMakeLists.txt b/clang/utils/TableGen/CMakeLists.txt
+index a122af13ed563349070a05001b1af02678f5b814..b90d53023bf141298fce8a515c6d594bc8e9565d 100644
+--- a/clang/utils/TableGen/CMakeLists.txt
++++ b/clang/utils/TableGen/CMakeLists.txt
+@@ -1,3 +1,5 @@
++# Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++
+ set(LLVM_LINK_COMPONENTS Support)
+ 
+ add_tablegen(clang-tblgen CLANG
+diff --git a/clang/utils/TableGen/TableGen.cpp b/clang/utils/TableGen/TableGen.cpp
+index fbc92846321623de6bf2d79c99ef7f12efde8a49..ec218094041f2c3d732e8bdc2d0faf3f8256dc6f 100644
+--- a/clang/utils/TableGen/TableGen.cpp
++++ b/clang/utils/TableGen/TableGen.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file contains the main function for Clang's TableGen.
+diff --git a/clang/utils/TableGen/TableGenBackends.h b/clang/utils/TableGen/TableGenBackends.h
+index 24ec121b698c8e6be1404e0ae2176c1e0c679db6..ec99a0f4bed5482e5c30d349a728405d8fd94446 100644
+--- a/clang/utils/TableGen/TableGenBackends.h
++++ b/clang/utils/TableGen/TableGenBackends.h
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file contains the declarations for all of the Clang TableGen
+diff --git a/llvm/docs/RISCVBoscZtt.md b/llvm/docs/RISCVBoscZtt.md
+index 3763217c29ac3d7245d3771c78522efcd2644e61..f3dba739f250137ec38aa251a0151e742f5df2a1 100644
+--- a/llvm/docs/RISCVBoscZtt.md
++++ b/llvm/docs/RISCVBoscZtt.md
+@@ -6,8 +6,14 @@ This local extension implements the instruction encodings in **Ztt v0.6**, built
+ 2026-08-16, specification commit `8d27acd`. The reference PDF has SHA-256
+ `9a231ca414e03f0771599de22e461fee6a9e73e2d1cd81a34d678f3d29d574ba`;
+ it is not distributed with this source release. The specification is
+-© RISC-V International, CC BY 4.0. It is a draft, and its encodings and CSR
+-numbers are provisional.
++Copyright 2025 by RISC-V International and is licensed under
++[Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
++The specification authors are Derek Hower, Luca Maroncelli, Eric Mahurin,
++Siqi Zhao, Jing Qiu, Xiaoyan Xiang, Xuchao Gao, Ruiqi Xie, Lei Kang, Peng Wu,
++Nikos Vasilikopoulos, Philipp Tomsich, Zhi Zhuang, and Zhong Su.
++AME LLVM adapts instruction and CSR encodings and instruction inventory data
++from this draft into TableGen records, tests, and this documentation.
++The draft encodings and CSR numbers are provisional.
+ 
+ Enable it with `-mattr=+boscztt` in `llc`, `llvm-mc`, or `llvm-objdump`.
+ The ISA attribute spelling is `rv32i_boscztt0p6` or `rv64i_boscztt0p6`.
+diff --git a/llvm/docs/RISCVUsage.rst b/llvm/docs/RISCVUsage.rst
+index 160f3e1d45803e6dcc1bcd009856ee9bed5ca8bc..7cd1d6a16f549e794b23fccdacec074a73c9b312 100644
+--- a/llvm/docs/RISCVUsage.rst
++++ b/llvm/docs/RISCVUsage.rst
+@@ -1,3 +1,5 @@
++.. Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++
+ =============================
+ User Guide for RISC-V Target
+ =============================
+diff --git a/llvm/include/llvm/CodeGen/ValueTypes.td b/llvm/include/llvm/CodeGen/ValueTypes.td
+index c9a3dab319695e64bc25aff9eda430c9a4665b7b..845919930ebdb4e762ea40408a9de9d04dfeba86 100644
+--- a/llvm/include/llvm/CodeGen/ValueTypes.td
++++ b/llvm/include/llvm/CodeGen/ValueTypes.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // ValueTypes.td - list of ValueType instances supported by the
+diff --git a/llvm/include/llvm/IR/Intrinsics.td b/llvm/include/llvm/IR/Intrinsics.td
+index 97978977434b0767dcf4245c1049def4592ad6e3..77d519394382c87fd6aa5e26e9fa836f36e3b96b 100644
+--- a/llvm/include/llvm/IR/Intrinsics.td
++++ b/llvm/include/llvm/IR/Intrinsics.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file defines properties of all LLVM intrinsics.
+diff --git a/llvm/include/llvm/IR/IntrinsicsRISCV.td b/llvm/include/llvm/IR/IntrinsicsRISCV.td
+index 31c68086561a09491c128cd9bf52ded19be94d66..bd5e788b7fc373983e486d1c4dc318453a75695e 100644
+--- a/llvm/include/llvm/IR/IntrinsicsRISCV.td
++++ b/llvm/include/llvm/IR/IntrinsicsRISCV.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ 
+ //
+diff --git a/llvm/lib/CodeGen/SelectionDAG/InstrEmitter.cpp b/llvm/lib/CodeGen/SelectionDAG/InstrEmitter.cpp
+index f30e027e4847fab12b82aa470603d7cabc222f35..33c4275fddcc7c96c03a3d4a12e65660afd953b6 100644
+--- a/llvm/lib/CodeGen/SelectionDAG/InstrEmitter.cpp
++++ b/llvm/lib/CodeGen/SelectionDAG/InstrEmitter.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This implements the Emit routines for the SelectionDAG class, which creates
+diff --git a/llvm/lib/CodeGen/ValueTypes.cpp b/llvm/lib/CodeGen/ValueTypes.cpp
+index 1a86382d8849c185420f8df394b267b56ab94f29..304bf6cceb12574b8c4b274f1c40ed3b313b1c26 100644
+--- a/llvm/lib/CodeGen/ValueTypes.cpp
++++ b/llvm/lib/CodeGen/ValueTypes.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ 
+ #include "llvm/CodeGen/ValueTypes.h"
+diff --git a/llvm/lib/IR/Intrinsics.cpp b/llvm/lib/IR/Intrinsics.cpp
+index d7d6a20db9898441c789962e616fb340d77b45da..750949407391f9716ad0bfa6e706d3aee9131623 100644
+--- a/llvm/lib/IR/Intrinsics.cpp
++++ b/llvm/lib/IR/Intrinsics.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file implements functions required for supporting intrinsic functions.
+diff --git a/llvm/lib/IR/Type.cpp b/llvm/lib/IR/Type.cpp
+index feb2eaeba9c3b18959a58c328269a6d446ec1d6f..e130d2c23ddc2c0b2ceb0831d32751504cad0875 100644
+--- a/llvm/lib/IR/Type.cpp
++++ b/llvm/lib/IR/Type.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file implements the Type class for the IR library.
+diff --git a/llvm/lib/IR/Verifier.cpp b/llvm/lib/IR/Verifier.cpp
+index 9d3f36fda7d716f4999a2ab1d45ac97c8a520aa8..eba14196f7a2b736c843796ae5818986299ae7c8 100644
+--- a/llvm/lib/IR/Verifier.cpp
++++ b/llvm/lib/IR/Verifier.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file defines the function verifier interface, that can be used for some
+diff --git a/llvm/lib/Target/RISCV/AsmParser/RISCVAsmParser.cpp b/llvm/lib/Target/RISCV/AsmParser/RISCVAsmParser.cpp
+index e4b4531c8cf6a25ca6134c8c337a29230a4d1395..3706fc3306d360990165f004957dfc7a7069360a 100644
+--- a/llvm/lib/Target/RISCV/AsmParser/RISCVAsmParser.cpp
++++ b/llvm/lib/Target/RISCV/AsmParser/RISCVAsmParser.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ 
+ #include "MCTargetDesc/RISCVAsmBackend.h"
+diff --git a/llvm/lib/Target/RISCV/CMakeLists.txt b/llvm/lib/Target/RISCV/CMakeLists.txt
+index dc94d806f7350696d1e20402982d5cda154f97f2..6299aa68eba30afe265254dcaa93245b6eaf1541 100644
+--- a/llvm/lib/Target/RISCV/CMakeLists.txt
++++ b/llvm/lib/Target/RISCV/CMakeLists.txt
+@@ -1,3 +1,5 @@
++# Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++
+ add_llvm_component_group(RISCV)
+ 
+ set(LLVM_TARGET_DEFINITIONS RISCV.td)
+diff --git a/llvm/lib/Target/RISCV/Disassembler/RISCVDisassembler.cpp b/llvm/lib/Target/RISCV/Disassembler/RISCVDisassembler.cpp
+index 3fd0af261d53f850bd11569918047045dac9a657..57c5572940a604bbaf1d29a359d3bef8705cf647 100644
+--- a/llvm/lib/Target/RISCV/Disassembler/RISCVDisassembler.cpp
++++ b/llvm/lib/Target/RISCV/Disassembler/RISCVDisassembler.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file implements the RISCVDisassembler class.
+diff --git a/llvm/lib/Target/RISCV/RISCV.h b/llvm/lib/Target/RISCV/RISCV.h
+index fe52799ec5bfc7f237b6b02325817bd642ff5efa..d90e04a611f36f852800c6d0da49fdaa8e4dea89 100644
+--- a/llvm/lib/Target/RISCV/RISCV.h
++++ b/llvm/lib/Target/RISCV/RISCV.h
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file contains the entry points for global functions defined in the LLVM
+diff --git a/llvm/lib/Target/RISCV/RISCVCallingConv.cpp b/llvm/lib/Target/RISCV/RISCVCallingConv.cpp
+index 14d602228844b7dc2e52de8faee45ac48b3be2db..5519d5e3e0893f162435c2ee6131d4ead2fbd8e1 100644
+--- a/llvm/lib/Target/RISCV/RISCVCallingConv.cpp
++++ b/llvm/lib/Target/RISCV/RISCVCallingConv.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file contains the custom routines for the RISC-V Calling Convention.
+diff --git a/llvm/lib/Target/RISCV/RISCVFeatures.td b/llvm/lib/Target/RISCV/RISCVFeatures.td
+index 489347dd8a853a0e7e3cb12f23decaabd3b172db..2be79da2784066f4a655d8c45e0e9e030ecbc2b4 100644
+--- a/llvm/lib/Target/RISCV/RISCVFeatures.td
++++ b/llvm/lib/Target/RISCV/RISCVFeatures.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/llvm/lib/Target/RISCV/RISCVISelDAGToDAG.cpp b/llvm/lib/Target/RISCV/RISCVISelDAGToDAG.cpp
+index f2efc48f3a9f5d89300ff3106808ce684dbaa4c0..bcfbc0925e8fd4289c9529fae749d94bd5b3068d 100644
+--- a/llvm/lib/Target/RISCV/RISCVISelDAGToDAG.cpp
++++ b/llvm/lib/Target/RISCV/RISCVISelDAGToDAG.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file defines an instruction selector for the RISC-V target.
+diff --git a/llvm/lib/Target/RISCV/RISCVISelDAGToDAG.h b/llvm/lib/Target/RISCV/RISCVISelDAGToDAG.h
+index d7743f32830828bb7b7a04507f523b72c7464d98..01b0b3790e16d923bf8fce342f8d8816c04e965a 100644
+--- a/llvm/lib/Target/RISCV/RISCVISelDAGToDAG.h
++++ b/llvm/lib/Target/RISCV/RISCVISelDAGToDAG.h
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file defines an instruction selector for the RISC-V target.
+diff --git a/llvm/lib/Target/RISCV/RISCVISelLowering.cpp b/llvm/lib/Target/RISCV/RISCVISelLowering.cpp
+index 206eb511d289bd898740f44ce26070756f1d84a5..e8fe2c4f2a6831d211e68f83b9fcfe3b1756ed77 100644
+--- a/llvm/lib/Target/RISCV/RISCVISelLowering.cpp
++++ b/llvm/lib/Target/RISCV/RISCVISelLowering.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file defines the interfaces that RISC-V uses to lower LLVM code into a
+diff --git a/llvm/lib/Target/RISCV/RISCVInstrInfo.cpp b/llvm/lib/Target/RISCV/RISCVInstrInfo.cpp
+index 8a335a6afdb75c1bc46f905e5ba940137b8d43ec..6ee5b65350f1cb542f6e9264607fdc9996e0326c 100644
+--- a/llvm/lib/Target/RISCV/RISCVInstrInfo.cpp
++++ b/llvm/lib/Target/RISCV/RISCVInstrInfo.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file contains the RISC-V implementation of the TargetInstrInfo class.
+diff --git a/llvm/lib/Target/RISCV/RISCVInstrInfo.td b/llvm/lib/Target/RISCV/RISCVInstrInfo.td
+index 5f079a589c6278e03e0ee13ba6c7cbf19b80c392..5ffa7b2448fab944c76b0ffacbe5539cb0ba0b5d 100644
+--- a/llvm/lib/Target/RISCV/RISCVInstrInfo.td
++++ b/llvm/lib/Target/RISCV/RISCVInstrInfo.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file describes the RISC-V instructions in TableGen format.
+diff --git a/llvm/lib/Target/RISCV/RISCVInstrPredicates.td b/llvm/lib/Target/RISCV/RISCVInstrPredicates.td
+index b2360699668138d63296720f96f05a7dd016b061..43df355d0b0585399d7596e2817808f833a3841b 100644
+--- a/llvm/lib/Target/RISCV/RISCVInstrPredicates.td
++++ b/llvm/lib/Target/RISCV/RISCVInstrPredicates.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file describes the RISC-V instruction predicates.
+diff --git a/llvm/lib/Target/RISCV/RISCVRegisterInfo.cpp b/llvm/lib/Target/RISCV/RISCVRegisterInfo.cpp
+index 630420026bd0de7e3e3a7c22fbef42e96ffa3130..aa081e0e56862eee4c7e7b035e00b0af273ad6fa 100644
+--- a/llvm/lib/Target/RISCV/RISCVRegisterInfo.cpp
++++ b/llvm/lib/Target/RISCV/RISCVRegisterInfo.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file contains the RISC-V implementation of the TargetRegisterInfo class.
+diff --git a/llvm/lib/Target/RISCV/RISCVRegisterInfo.td b/llvm/lib/Target/RISCV/RISCVRegisterInfo.td
+index 728c19e26ed3d6f24d79be3eb82e9e04a393bcdd..b4dbf2c33087815a1952f643a836a422993c1f1f 100644
+--- a/llvm/lib/Target/RISCV/RISCVRegisterInfo.td
++++ b/llvm/lib/Target/RISCV/RISCVRegisterInfo.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/llvm/lib/Target/RISCV/RISCVSystemOperands.td b/llvm/lib/Target/RISCV/RISCVSystemOperands.td
+index 79d11bc478c55f80761b75c1aafc7a5aca4a26b9..7e60f2aa6ed9087ac56980d4052e90be9c1cb664 100644
+--- a/llvm/lib/Target/RISCV/RISCVSystemOperands.td
++++ b/llvm/lib/Target/RISCV/RISCVSystemOperands.td
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // This file defines the symbolic operands permitted for various kinds of
+diff --git a/llvm/lib/Target/RISCV/RISCVTargetMachine.cpp b/llvm/lib/Target/RISCV/RISCVTargetMachine.cpp
+index fda1c39ff6fa97a9b88a76298bfd9e5f8dbccab6..5efb502c08ee2ac76d4805b917dacc1d13e40853 100644
+--- a/llvm/lib/Target/RISCV/RISCVTargetMachine.cpp
++++ b/llvm/lib/Target/RISCV/RISCVTargetMachine.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ //
+ // Implements the info about RISC-V target spec.
+diff --git a/llvm/lib/TargetParser/RISCVISAInfo.cpp b/llvm/lib/TargetParser/RISCVISAInfo.cpp
+index 379617dee0b93c7dee94d7c8f2291c33b311224d..b9767830e1b0ce281c53322d4b79336d65c269fc 100644
+--- a/llvm/lib/TargetParser/RISCVISAInfo.cpp
++++ b/llvm/lib/TargetParser/RISCVISAInfo.cpp
+@@ -4,6 +4,8 @@
+ // See https://llvm.org/LICENSE.txt for license information.
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ //
++// Modified by the AME LLVM project for Ztt v0.6 (boscztt).
++//
+ //===----------------------------------------------------------------------===//
+ 
+ #include "llvm/TargetParser/RISCVISAInfo.h"

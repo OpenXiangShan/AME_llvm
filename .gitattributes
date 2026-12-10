@@ -1,0 +1,3 @@
+# Preserve the upstream license and the generated patch text verbatim.
+/LICENSE.TXT -whitespace
+/patches/*.patch -whitespace

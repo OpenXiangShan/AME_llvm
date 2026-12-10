@@ -1,0 +1,36 @@
+AME LLVM ZTT v0.6
+
+This distribution contains patches to LLVM and Clang for the local `boscztt`
+extension. The original patch series identifies the implementation authors as
+BOSC & ICT, CAS. Modified upstream files carry a modification notice after the
+series is applied.
+
+LLVM upstream
+-------------
+
+The upstream project is distributed under the Apache License 2.0 with LLVM
+Exceptions. See LICENSE.TXT for its full terms and legacy notices. The submodule
+retains upstream component and third-party license files. The legacy Clang
+notice in clang/LICENSE.TXT includes the following attribution:
+
+Copyright (c) 2007-2019 University of Illinois at Urbana-Champaign.
+All rights reserved.
+
+Ztt v0.6 draft specification
+----------------------------
+
+The instruction and CSR encodings, instruction inventory, and implementation
+documentation draw on Attached Matrix Extension (Ztt), version v0.6,
+built 2026-08-16 from specification commit 8d27acd.
+Copyright 2025 by RISC-V International.
+
+Authors: Derek Hower, Luca Maroncelli, Eric Mahurin, Siqi Zhao, Jing Qiu,
+Xiaoyan Xiang, Xuchao Gao, Ruiqi Xie, Lei Kang, Peng Wu, Nikos Vasilikopoulos,
+Philipp Tomsich, Zhi Zhuang, and Zhong Su.
+
+The specification material is licensed under Creative Commons Attribution 4.0
+International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.
+AME LLVM adapts the draft material into LLVM TableGen records, a JSON test
+inventory, and implementation documentation for the local `boscztt` extension.
+The reference PDF is identified by SHA-256
+9a231ca414e03f0771599de22e461fee6a9e73e2d1cd81a34d678f3d29d574ba.
